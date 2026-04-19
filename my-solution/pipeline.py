@@ -35,18 +35,8 @@ class Pipeline(Generic[T, R]):
         if not isinstance(input, self.input_type):
             raise TypeError(f"expected {self.input_type} but got {type(input)}")
 
-        expected_fields = fields(self.input_type)
-
-        for field in expected_fields:
-            if not hasattr(input, field.name):
-                raise TypeError(f"field {field.name} not in input")
-            if not field.type == type(getattr(input, field.name)):
-                raise TypeError(
-                    f"field {input[field.name]} is not of the expected type"
-                )
-
         input = asdict(input)
-        logging.info(f"{input}")
+
         output = input
 
         if self.transformations == [] and self.input_type != self.output_type:
@@ -83,30 +73,30 @@ def coerce_column(column_name: str, dic: dict, from_type: type, to_type: type) -
         )
 
     try:
-        dic[column_name] = to_type(dic[column_name])
+        return {**dic, column_name: to_type(dic[column_name])}
     except ValueError as e:
-        raise e
-
-    return dic
+        raise ValueError(f"Failed to coerce {column_name} to {to_type.__name__}") from e
 
 
 def drop_column(column_name: str, dic: dict) -> dict:
-    if dic.get(column_name, None):
-        del dic[column_name]
-
-    return dic
+    return {k: v for k, v in dic.items() if k != column_name}
 
 
 def convert_field_enum_to_boolean(
     true_values: tuple[str], dic: dict, old_column_name: str, new_column_name: str
 ) -> dict:
-    dic[new_column_name] = True if dic[old_column_name] in true_values else False
-    dic = drop_column(old_column_name, dic)
-    return dic
+
+    return drop_column(
+        old_column_name,
+        {
+            **dic,
+            new_column_name: True if dic[old_column_name] in true_values else False,
+        },
+    )
 
 
 def convert_codes_to_descriptions(
-    enums: tuple[str], d: dict, mapping: list[dict[str], str]
+    enums: tuple[str], d: dict, mapping: dict[str, str]
 ) -> dict: ...
 
 

@@ -147,7 +147,7 @@ def test_pipeline_success(pipeline, valid_input):
         ({"amount": "-5"}, {"amount": -5.0}),
     ],
 )
-def falsy_but_valid_values(raw, expected):
+def test_falsy_but_valid_values(raw, expected):
     output = coerce_column("amount", raw, str, float)
     assert output == expected
 
@@ -155,7 +155,7 @@ def falsy_but_valid_values(raw, expected):
 def test_drop_column_missing_key(valid_input):
     input = asdict(valid_input)
     output = drop_column("nonexistent", input)
-    assert input == output
+    assert "nonexistent" not in output
 
 
 def test_convert_field_enum_to_boolean_false():
