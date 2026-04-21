@@ -103,21 +103,6 @@ def test_drop_column():
     assert result == {"amount": 100}
 
 
-# test input type exception
-def test_pipeline_input_dataclass_shape_exception():
-    with pytest.raises(TypeError):
-        input = LoanInput(
-            "12345",
-            "20000.00",
-            "2025-01-01",
-            "active",
-            "123456",
-            "auto",
-            "garbage",
-            "extra",
-        )
-
-
 def test_pipeline_success(pipeline, valid_input):
 
     pipeline.pipe(lambda d: coerce_column("amount", d, str, float)).pipe(
@@ -168,7 +153,7 @@ def test_convert_field_enum_to_boolean_false():
 
 def test_convert_field_enum_to_boolean_true():
     input = {"status": "active"}
-    output = convert_field_enum_to_boolean(("active"), input, "status", "is_active")
+    output = convert_field_enum_to_boolean(("active",), input, "status", "is_active")
     assert output.get("is_active") is not None
     assert output.get("status", None) is None
     assert output["is_active"] is True
@@ -178,6 +163,20 @@ def test_convert_field_enum_to_boolean_true():
 
 
 # =================== SAD PATHS ===========================
+def test_pipeline_input_dataclass_shape_exception():
+    with pytest.raises(TypeError):
+        input = LoanInput(
+            "12345",
+            "20000.00",
+            "2025-01-01",
+            "active",
+            "123456",
+            "auto",
+            "garbage",
+            "extra",
+        )
+
+
 def test_coerce_column_unconvertible_value():
     """Test ValueError is surfaced when a type can't be coerced"""
     input = {"amount": "abc"}

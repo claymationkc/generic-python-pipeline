@@ -150,7 +150,7 @@ def main():
             lambda d: coerce_column("open_date", d, str, date.fromisoformat),
             lambda d: drop_column("garbage_column", d),
             lambda d: convert_field_enum_to_boolean(
-                ("active"), d, "status", "is_active"
+                ("active",), d, "status", "is_active"
             ),
         ],
     )
